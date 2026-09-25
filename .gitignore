@@ -1,0 +1,42 @@
+# Runtime state
+.backend.pid
+.worker.pid
+.setup-complete
+runtime/*.pid
+
+# Secrets and local environment
+.env
+!.env.example
+data/secrets/
+
+# User/application state
+data/metadata.json
+data/metadata.json.*
+data/files/
+data/index/
+data/jobs/
+data/traces/
+data/cache/
+data/semantic/
+
+# Logs and backups
+logs/
+backups/
+*.log
+
+# Local configuration
+config/settings.json
+config/settings.json.backup*
+
+# Build outputs / release binaries
+app/*.exe
+app/ktg-ai-linux-*
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test/report transient output
+tests/reports/
