@@ -30,6 +30,13 @@
 
 ---
 
+## Дополнение к архитектуре — Selectel и WrenAI (октябрь 2026)
+
+- **Selectel AI Router**: возможная внешняя точка подключения OpenAI-compatible LLM через существующий AI Provider Gateway. AI Router сам по себе не идентифицирует выделенную GPU KT&G; фактическая настройка Selectel не подтверждена версионируемым runtime-конфигом.
+- **GPU**: точная NVIDIA-модель, размещение и регион не подтверждены в данном репозитории. Не приписывайте Selectel H100/A100 без подтверждения инфраструктуры.
+- **WrenAI**: **проектируемый**, а не установленный семантический слой между ChatEngine и SQL planning. Существующие `config/knowledge/core.json`, workspace semantic metadata, SQL validation и MSSQL остаются в архитектуре.
+- Подробное расположение компонентов и схема Mermaid: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#selectel-ai-router-and-gpu-placement-architecture-clarification--october-2026).
+
 ## 2. Архитектура
 
 ```mermaid
