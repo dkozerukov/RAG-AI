@@ -89,3 +89,45 @@ GENERAL    → provider answer without inventing corporate SQL facts
 Browser → loopback HTTP → authorization/workspace scope → orchestrator → SQL/RAG/provider.
 
 Secrets never enter frontend responses. Retrieved document text is treated as evidence, not executable instruction. Corporate SQL must pass deterministic policy checks and database-side permissions.
+
+
+## Selectel AI Router and GPU placement (architecture clarification — October 2026)
+
+**Confirmed from repository:** the Go backend calls an AI Provider Gateway that supports OpenAI-compatible endpoints, NVIDIA and other providers. No concrete Selectel GPU SKU, physical node, region, endpoint, or deployed model is established in the versioned repository; runtime settings are deliberately not committed.
+
+**Integration point:** Browser → Go API → ChatEngine → AI Provider Gateway → (when configured) Selectel AI Router → provider-hosted model inference. Selectel AI Router is an API routing service, **not proof that KT&G operates a dedicated Selectel GPU server**. The underlying model's GPU and deployment location are not disclosed by the local application configuration. Do not label the diagram NVIDIA H100/A100/etc. without deployment evidence. If the organization has a separately provisioned Selectel cloud GPU, capture its hardware, region, deployment endpoint and supported inference model in a secured infrastructure inventory, not credentials in Git.
+
+**Verification status:** Selectel AI Router usage in production is not established by repository configuration; this diagram shows its requested integration point. Source: https://docs.selectel.ru/en/ai-router/ and https://docs.selectel.ru/en/cloud-servers/create/gpus/ .
+
+## WrenAI semantic layer — proposed integration, not yet present in application source
+
+WrenAI is positioned on the SQL analytical branch between ChatEngine / business questions and the existing governed Text-to-SQL pipeline. Its intended responsibility is semantic modelling: business concepts, measures, dimensions, relationships, synonyms and approved modelling context. This augments, rather than silently replaces, the existing `config/knowledge/core.json`, workspace semantic model and read-only SQL safeguards. No live WrenAI service or API adapter is evidenced in this repository.
+
+### Target architecture (solid = existing / dotted = proposed or optional)
+
+```mermaid
+flowchart LR
+    U[User / browser] --> API[Go API & ChatEngine]
+    API -->|Files| RAG[File RAG / workspace index]
+    API -->|SQL or Dashboard| SEM[Governed semantic catalogue<br/>core.json + workspace semantic model]
+    SEM -. proposed integration .-> WREN[WrenAI<br/>semantic modelling layer]
+    SEM --> SQL[SQLPlan / T-SQL generation]
+    WREN -. enrich planning context .-> SQL
+    SQL --> SAFE[Deterministic read-only validation]
+    SAFE --> DB[(Microsoft SQL Server / DWH)]
+    DB --> VIZ[Grounded results / BI widgets]
+    RAG --> PROVIDER[AI Provider Gateway]
+    SQL --> PROVIDER
+    PROVIDER -. if configured .-> SELECTEL[Selectel AI Router<br/>OpenAI-compatible API]
+    SELECTEL -. model inference .-> HOST[Remote model provider<br/>GPU SKU and region not verified]
+```
+
+| Component | Deployment location / status | Role |
+|---|---|---|
+| Go API, worker, RAG, SQL checks | Local workstation/server; per existing deployment | Orchestration, document ingestion and guarded SQL |
+| WrenAI semantic layer | **Proposed, not deployed in checked source**; future internal service/container | Governed business semantics and relationship context |
+| Selectel AI Router | **Optional external service**, use only if provider settings confirm | API-based access to external LLM providers |
+| GPU inference | **Unknown hardware and physical region** in checked repository | Executed by remote model provider, or separate dedicated GPU if independently deployed |
+| Microsoft SQL Server | Corporate infrastructure; exact host excluded | Trusted facts, SELECT-only data access |
+
+**Security:** Do not send raw restricted source data to third-party models without approved data-flow and access review. Keep provider keys, hostnames and SQL credentials outside version control. WrenAI output must never bypass SQL validation and database SELECT permissions.
